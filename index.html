@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<base target="_top">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1e3a8a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="format-detection" content="telephone=no">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --navy:#1e3a8a; --navy2:#2d4fb5; --teal:#0e9aa7; --teal2:#14b8c4;
+    --ink:#1f2937; --mute:#64748b; --line:#e2e8f0; --bg:#eef3fa; --card:#fff;
+    --good:#d1fae5; --goodT:#065f46; --goodB:#10b981;
+    --ok:#dbeafe; --okT:#1e40af; --okB:#3b82f6;
+    --bad:#fee2e2; --badT:#991b1b; --badB:#ef4444;
+    --warn:#fef3c7; --warnT:#92400e; --warnB:#f59e0b;
+    --r:16px; --shadow:0 1px 2px rgba(15,23,42,.05),0 6px 20px rgba(30,58,138,.08);
+  }
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html { -webkit-text-size-adjust:100%; text-size-adjust:100%; }
+  body {
+    margin:0; min-height:100vh; min-height:100dvh;
+    font-family:'Sarabun','Noto Sans Thai','Sukhumvit Set','Thonburi',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+    font-size:17px; line-height:1.6; color:var(--ink); background:var(--bg);
+    padding-left:env(safe-area-inset-left); padding-right:env(safe-area-inset-right);
+    -webkit-font-smoothing:antialiased;
+  }
+
+  /* ---------- header ---------- */
+  header {
+    background:linear-gradient(135deg,var(--navy) 0%,var(--navy2) 60%,#2a7fc4 100%);
+    color:#fff; padding:calc(22px + env(safe-area-inset-top)) 20px 64px;
+  }
+  .hwrap { max-width:1040px; margin:0 auto; display:flex; align-items:center; gap:14px; }
+  .logo { flex:none; width:52px; height:auto; background:#fff; border-radius:14px; padding:5px; }
+  header h1 { margin:0; font-size:clamp(18px,4.6vw,26px); font-weight:700; line-height:1.25; }
+  header p { margin:2px 0 0; opacity:.85; font-size:14px; }
+
+  main { max-width:1040px; margin:-44px auto 0; padding:0 14px calc(48px + env(safe-area-inset-bottom)); }
+
+  /* ---------- cards ---------- */
+  .card { background:var(--card); border-radius:var(--r); padding:20px; margin-bottom:14px; box-shadow:var(--shadow); }
+  h2 { margin:0; font-size:20px; line-height:1.3; }
+  h3 { font-size:16px; margin:18px 0 6px; color:var(--navy); font-weight:700; }
+  .hint { color:var(--mute); font-size:14px; margin-top:12px; }
+  .hidden { display:none !important; }
+
+  /* ---------- login ---------- */
+  #login { max-width:440px; margin:0 auto 14px; padding:26px 22px 22px; }
+  .lock { width:56px; height:56px; border-radius:18px; background:linear-gradient(135deg,var(--teal),var(--teal2)); display:grid; place-items:center; margin:0 auto 12px; box-shadow:0 8px 18px rgba(14,154,167,.3); }
+  .lock svg { width:28px; height:28px; }
+  #login h2 { text-align:center; }
+  #login .sub { text-align:center; color:var(--mute); font-size:15px; margin:2px 0 8px; }
+  label { display:block; font-weight:600; margin:14px 0 6px; font-size:15px; }
+  input {
+    width:100%; font:inherit; font-size:20px; /* >=16px: iOS ไม่ซูมเอง */
+    padding:12px 14px; min-height:52px; border:1.5px solid #cbd5e1; border-radius:12px; background:#f8fafc; color:var(--ink);
+    letter-spacing:3px; text-align:center; -webkit-appearance:none; appearance:none;
+  }
+  input:focus { outline:none; border-color:var(--teal); background:#fff; box-shadow:0 0 0 4px rgba(14,154,167,.18); }
+  button { font:inherit; font-weight:700; border:0; border-radius:12px; cursor:pointer; -webkit-appearance:none; appearance:none; touch-action:manipulation; }
+  .primary {
+    background:linear-gradient(135deg,var(--teal),var(--teal2)); color:#fff; width:100%; min-height:54px; margin-top:20px; font-size:18px;
+    box-shadow:0 8px 18px rgba(14,154,167,.28); transition:transform .08s;
+  }
+  .primary:active { transform:scale(.98); }
+  .primary:disabled { opacity:.65; cursor:wait; }
+  .err { color:var(--badT); background:var(--bad); border-radius:12px; padding:10px 14px; margin-top:14px; display:none; font-size:15px; }
+
+  /* ---------- layout (list view) ---------- */
+  .layout { display:block; }
+  @media (min-width:880px) {
+    .layout { display:grid; grid-template-columns:340px 1fr; gap:18px; align-items:start; }
+    .layout .side { position:sticky; top:14px; }
+  }
+
+  /* ---------- profile ---------- */
+  .who { display:flex; gap:14px; align-items:center; }
+  .avatar { flex:none; width:56px; height:56px; border-radius:50%; background:linear-gradient(135deg,var(--navy),var(--teal)); color:#fff; display:grid; place-items:center; font-weight:700; font-size:22px; }
+  .who h2 { font-size:19px; overflow-wrap:anywhere; }
+  .who .meta { color:var(--mute); font-size:14.5px; }
+  .chips { display:flex; flex-wrap:wrap; gap:6px; margin-top:12px; }
+  .chip { background:var(--bg); color:#334155; border-radius:999px; padding:3px 12px; font-size:14px; }
+  .chip.g { background:#e0f2fe; color:#075985; font-weight:600; }
+
+  .stats { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-top:16px; }
+  .stat { background:var(--bg); border-radius:14px; padding:12px 6px 10px; text-align:center; }
+  .stat.sum { background:linear-gradient(135deg,var(--navy),var(--navy2)); color:#fff; }
+  .stat b { display:block; font-size:24px; line-height:1.1; color:var(--navy); }
+  .stat.sum b { color:#fff; }
+  .stat span { display:block; font-size:12.5px; color:var(--mute); margin-top:2px; }
+  .stat.sum span { color:rgba(255,255,255,.85); }
+  .bar { height:6px; border-radius:99px; background:rgba(100,116,139,.2); margin:8px 10px 0; overflow:hidden; }
+  .stat.sum .bar { background:rgba(255,255,255,.25); }
+  .bar i { display:block; height:100%; border-radius:99px; background:linear-gradient(90deg,var(--teal),var(--teal2)); }
+  .stat.sum .bar i { background:#fff; }
+
+  .msg { background:var(--warn); color:var(--warnT); border-radius:12px; padding:11px 14px; margin-top:14px; font-size:15px; }
+
+  /* ---------- worksheet list ---------- */
+  .sechead { display:flex; justify-content:space-between; align-items:baseline; gap:10px; margin:0 0 10px; }
+  .sechead h3 { margin:0; font-size:18px; }
+  .sechead small { color:var(--mute); font-size:13px; }
+  .list { display:grid; gap:10px; }
+  @media (min-width:600px) and (max-width:879px) { .list { grid-template-columns:1fr 1fr; } }
+  .row {
+    display:flex; align-items:center; gap:12px; width:100%; min-height:72px; text-align:left; font-weight:400; color:inherit;
+    background:#fff; border:1.5px solid var(--line); border-left:6px solid var(--line); border-radius:14px; padding:12px 14px;
+    transition:transform .08s,box-shadow .15s,border-color .15s;
+  }
+  .row.pass { border-left-color:var(--goodB); } .row.fail { border-left-color:var(--warnB); } .row.none { border-left-color:#94a3b8; }
+  .row:hover { box-shadow:0 6px 16px rgba(30,58,138,.12); }
+  .row:active { transform:scale(.985); }
+  .row .n { flex:1; min-width:0; }
+  .row .n b { display:block; font-size:17px; }
+  .row .n small { display:block; color:var(--mute); font-size:13.5px; line-height:1.35; margin-top:1px; overflow:hidden; text-overflow:ellipsis; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; }
+  .row .go { color:#94a3b8; font-size:22px; flex:none; }
+  .sc { flex:none; min-width:58px; text-align:center; background:var(--bg); border-radius:12px; padding:6px 8px; font-size:22px; font-weight:700; color:var(--navy); line-height:1.1; }
+  .sc small { display:block; font-size:11.5px; color:var(--mute); font-weight:500; }
+  .tag { display:inline-block; border-radius:999px; padding:1px 11px; font-size:13.5px; font-weight:700; white-space:nowrap; line-height:1.6; }
+  .pass .tag, .tag.pass { background:var(--good); color:var(--goodT); }
+  .fail .tag, .tag.fail { background:var(--warn); color:var(--warnT); }
+  .none .tag, .tag.none { background:#e2e8f0; color:#334155; }
+  .lv-ดี { background:var(--good); color:var(--goodT); }
+  .lv-พอใช้ { background:var(--ok); color:var(--okT); }
+  .lv-ต้องปรับปรุง { background:var(--bad); color:var(--badT); }
+  .legend { font-size:13.5px; color:var(--mute); margin-top:14px; background:var(--bg); border-radius:10px; padding:8px 12px; }
+  .empty { text-align:center; color:var(--mute); padding:26px 10px; }
+  .empty div { font-size:34px; }
+
+  /* ---------- detail ---------- */
+  .detail-wrap { max-width:760px; margin:0 auto; }
+  .topbar {
+    position:sticky; top:0; z-index:5; margin:0 -14px 12px; padding:10px 14px;
+    background:rgba(238,243,250,.92); -webkit-backdrop-filter:blur(10px); backdrop-filter:blur(10px);
+  }
+  .back { background:#fff; color:var(--navy); padding:0 16px 0 12px; min-height:44px; box-shadow:var(--shadow); display:inline-flex; align-items:center; gap:4px; font-size:16px; }
+  .back svg { width:18px; height:18px; }
+  .dtop { display:flex; justify-content:space-between; align-items:flex-start; gap:12px; }
+  .dtop h2 { color:var(--navy); font-size:22px; }
+  .dtitle { color:#475569; font-size:15.5px; margin:2px 0 8px; }
+  .big { flex:none; text-align:center; background:linear-gradient(135deg,var(--navy),var(--navy2)); color:#fff; border-radius:16px; padding:10px 16px; min-width:84px; }
+  .big b { display:block; font-size:34px; line-height:1.05; }
+  .big small { font-size:13px; opacity:.85; }
+  .note { font-size:14px; color:var(--mute); margin-top:8px; }
+  .crit { display:flex; gap:12px; padding:12px 0; border-top:1px solid var(--line); }
+  .crit .dot { flex:none; width:6px; border-radius:6px; background:var(--line); }
+  .crit .dot.d { background:var(--goodB); } .crit .dot.p { background:var(--okB); } .crit .dot.b { background:var(--badB); }
+  .crit .body { flex:1; min-width:0; }
+  .crit .h { display:flex; justify-content:space-between; align-items:flex-start; gap:10px; font-weight:600; }
+  .crit p { margin:4px 0 0; color:#374151; font-size:16px; }
+  ul { margin:0; padding-left:22px; } li { margin:3px 0; }
+  .block { border-radius:14px; padding:4px 16px 12px; margin-top:14px; }
+  .block h3 { margin-top:12px; }
+  .block.good { background:#ecfdf5; } .block.good h3 { color:var(--goodT); }
+  .block.lim { background:#f8fafc; }
+  .block.fix { background:#fff7ed; border-left:5px solid var(--warnB); } .block.fix h3 { color:var(--warnT); }
+  .block.adv { background:#eff6ff; }
+  .link { background:none; color:var(--navy); min-height:44px; padding:8px 4px; text-decoration:underline; font-weight:600; }
+  .center { text-align:center; }
+
+  /* ---------- tablet / big screen ---------- */
+  @media (min-width:600px) { body { font-size:18px; } .card { padding:24px; } main { padding-left:24px; padding-right:24px; } .topbar { margin-left:-24px; margin-right:-24px; padding-left:24px; padding-right:24px; } }
+  @media (max-width:360px) { .stat b { font-size:20px; } .row { padding:10px; } .sc { min-width:50px; font-size:19px; } }
+  @media (prefers-reduced-motion:reduce) { * { transition:none !important; } }
+</style>
+</head>
+<body>
+<header>
+  <div class="hwrap">
+    <img class="logo" src="logo.png" alt="ตราโรงเรียนกุดชุมวิทยาคม" width="195" height="220">
+    <div><h1 id="title">ดูผลตรวจงาน</h1><p id="updated"></p></div>
+  </div>
+</header>
+<main>
+  <section id="login" class="card">
+    <div class="lock" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2.5"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+    </div>
+    <h2>เข้าดูผลตรวจของกลุ่ม</h2>
+    <div class="sub">ใช้เลขที่และรหัส 6 ตัวที่ครูให้</div>
+    <label for="no">เลขที่</label>
+    <input id="no" inputmode="numeric" pattern="[0-9]*" maxlength="2" autocomplete="off" enterkeyhint="next" placeholder="เช่น 7">
+    <label for="code">รหัส 6 ตัว</label>
+    <input id="code" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="off" type="password" enterkeyhint="go" placeholder="••••••">
+    <button id="go" class="primary">ดูผล</button>
+    <div id="err" class="err" role="alert"></div>
+    <div class="hint center">ลืมรหัส บอกครูได้ · อย่าบอกรหัสให้คนอื่น</div>
+  </section>
+  <section id="view" class="hidden"></section>
+</main>
+<script>
+  var API = 'https://script.google.com/macros/s/AKfycbzIvy0JNkjq99TcOOiANFADqnpTVSmg1kJ7OoZfEsBCWZK4e2p8B0nFZszYVlEosUdN/exec';
+  function post(no, code) {
+    return fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ no: no, code: code }) })
+      .then(function (r) { if (!r.ok) throw new Error('http'); return r.json(); });
+  }
+  var DATA = null;
+  var $ = function (id) { return document.getElementById(id); };
+  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+  function tag(result) { return el('span', 'tag ' + (result === 'ผ่าน' ? 'pass' : result === 'ยังไม่ส่ง' ? 'none' : 'fail'), result); }
+  function cls(result) { return result === 'ผ่าน' ? 'pass' : result === 'ยังไม่ส่ง' ? 'none' : 'fail'; }
+  function svgBack() {
+    var s = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('fill', 'none'); s.setAttribute('stroke', 'currentColor');
+    s.setAttribute('stroke-width', '2.4'); s.setAttribute('stroke-linecap', 'round'); s.setAttribute('stroke-linejoin', 'round');
+    var p = document.createElementNS('http://www.w3.org/2000/svg', 'path'); p.setAttribute('d', 'M15 18l-6-6 6-6'); s.appendChild(p);
+    return s;
+  }
+  function shortTitle(t) { return String(t || '').replace(/^ใบงานที่ \d+\s*/, ''); }
+
+  function showError(m) { var e = $('err'); e.textContent = m; e.style.display = 'block'; }
+  function busy(on) { $('go').disabled = on; $('go').textContent = on ? 'กำลังโหลด…' : 'ดูผล'; }
+
+  function go() {
+    $('err').style.display = 'none';
+    if (!$('no').value || !$('code').value) { showError('กรอกเลขที่และรหัสให้ครบก่อน'); return; }
+    busy(true);
+    if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+    post($('no').value, $('code').value)
+      .then(function (r) { busy(false); if (r.error) { showError(r.error); return; } DATA = r; $('code').value = ''; showList(); })
+      .catch(function () { busy(false); showError('เชื่อมต่อไม่ได้ ลองใหม่อีกครั้ง'); });
+  }
+
+  function initial(name) { var n = String(name || '').replace(/^(นางสาว|นาย|นาง|เด็กหญิง|เด็กชาย|ด\.ช\.|ด\.ญ\.)\s*/, ''); return n.charAt(0) || '?'; }
+
+  function statBox(label, val, max, sum) {
+    var d = el('div', 'stat' + (sum ? ' sum' : ''));
+    d.appendChild(el('b', '', val));
+    d.appendChild(el('span', '', label + ' (เต็ม ' + max + ')'));
+    var n = parseFloat(String(val).replace(',', '.'));
+    if (!isNaN(n)) { var b = el('div', 'bar'); var i = el('i'); i.style.width = Math.max(0, Math.min(100, n / max * 100)) + '%'; b.appendChild(i); d.appendChild(b); }
+    return d;
+  }
+
+  function profile(parent) {
+    var c = el('div', 'card');
+    var who = el('div', 'who');
+    who.appendChild(el('div', 'avatar', initial(DATA.name)));
+    var t = el('div');
+    t.appendChild(el('h2', '', DATA.name));
+    t.appendChild(el('div', 'meta', 'เลขที่ ' + DATA.no));
+    who.appendChild(t); c.appendChild(who);
+    var chips = el('div', 'chips');
+    chips.appendChild(el('span', 'chip g', 'กลุ่ม ' + DATA.group));
+    (DATA.mates || []).forEach(function (m) { chips.appendChild(el('span', 'chip', m)); });
+    c.appendChild(chips);
+    if (DATA.total) {
+      var s = el('div', 'stats');
+      s.appendChild(statBox('หน่วย 1', DATA.total.u1, 15));
+      s.appendChild(statBox('หน่วย 2', DATA.total.u2, 10));
+      s.appendChild(statBox('รวม', DATA.total.sum, 25, true));
+      c.appendChild(s);
+    }
+    if (DATA.message) c.appendChild(el('div', 'msg', DATA.message));
+    parent.appendChild(c);
+    var out = el('button', 'link', 'ออกจากระบบ'); out.onclick = signOut; parent.appendChild(out);
+  }
+
+  function showList() {
+    $('login').classList.add('hidden');
+    var v = $('view'); v.innerHTML = ''; v.classList.remove('hidden');
+    var lay = el('div', 'layout'); var side = el('div', 'side'); var main = el('div', 'works');
+    profile(side);
+    var card = el('div', 'card');
+    var sh = el('div', 'sechead'); sh.appendChild(el('h3', '', 'ผลตรวจใบงาน')); sh.appendChild(el('small', '', 'แตะเพื่อดูรายละเอียด')); card.appendChild(sh);
+    var list = el('div', 'list');
+    if (!DATA.works.length) {
+      var em = el('div', 'empty'); em.appendChild(el('div', '', '⏳')); em.appendChild(el('p', '', 'ครูยังไม่เปิดให้ดูผล')); card.appendChild(em);
+    }
+    DATA.works.forEach(function (w, i) {
+      var b = el('button', 'row ' + cls(w.result));
+      var n = el('div', 'n'); n.appendChild(el('b', '', 'ใบงานที่ ' + w.ws));
+      var st = shortTitle(w.title); if (st) n.appendChild(el('small', '', st));
+      var tg = tag(w.result); tg.style.marginTop = '4px'; n.appendChild(tg);
+      b.appendChild(n);
+      var s = el('div', 'sc'); s.appendChild(document.createTextNode(w.score || '–')); if (w.score) s.appendChild(el('small', '', 'เต็ม 10')); b.appendChild(s);
+      b.appendChild(el('span', 'go', '›'));
+      b.onclick = function () { showDetail(i); };
+      list.appendChild(b);
+    });
+    if (DATA.works.length) card.appendChild(list);
+    card.appendChild(el('div', 'legend', 'ผ่าน = ทุกข้อได้พอใช้ขึ้นไป · ดี = 2 · พอใช้ = 1 · ต้องปรับปรุง = 0 คะแนน'));
+    main.appendChild(card);
+    lay.appendChild(side); lay.appendChild(main); v.appendChild(lay);
+    window.scrollTo(0, 0);
+  }
+
+  function block(kind, title, items) {
+    if (!items || !items.length) return null;
+    var wrap = el('div', 'block ' + kind);
+    wrap.appendChild(el('h3', '', title));
+    var ul = el('ul'); items.forEach(function (x) { ul.appendChild(el('li', '', x)); }); wrap.appendChild(ul);
+    return wrap;
+  }
+  function textBlock(kind, title, text) {
+    if (!text) return null;
+    var wrap = el('div', 'block ' + kind); wrap.appendChild(el('h3', '', title)); wrap.appendChild(el('p', '', text)); wrap.lastChild.style.margin = '0';
+    return wrap;
+  }
+
+  function showDetail(i) {
+    var w = DATA.works[i];
+    var v = $('view'); v.innerHTML = '';
+    var wrap = el('div', 'detail-wrap');
+    var bar = el('div', 'topbar');
+    var back = el('button', 'back'); back.appendChild(svgBack()); back.appendChild(document.createTextNode('กลับหน้ารวม')); back.onclick = showList;
+    bar.appendChild(back); wrap.appendChild(bar);
+
+    var c = el('div', 'card');
+    var top = el('div', 'dtop');
+    var left = el('div');
+    left.appendChild(el('h2', '', 'ใบงานที่ ' + w.ws));
+    var st = shortTitle(w.title); if (st) left.appendChild(el('div', 'dtitle', st));
+    left.appendChild(tag(w.result));
+    top.appendChild(left);
+    var big = el('div', 'big'); big.appendChild(el('b', '', w.score || '–')); if (w.score) big.appendChild(el('small', '', 'เต็ม 10')); top.appendChild(big);
+    c.appendChild(top);
+    if (w.when) c.appendChild(el('div', 'note', 'ตรวจเมื่อ ' + w.when));
+    if (w.note) c.appendChild(el('div', 'msg', w.note));
+    if (w.result === 'ยังไม่ส่ง') c.appendChild(el('p', '', 'ยังไม่พบไฟล์ใบงานนี้ ให้ตัวแทนกลุ่มส่งใน Google Classroom'));
+    if (w.crit.length) {
+      c.appendChild(el('h3', '', 'ผลแต่ละข้อ'));
+      w.crit.forEach(function (k) {
+        var d = el('div', 'crit');
+        d.appendChild(el('div', 'dot ' + (k.level === 'ดี' ? 'd' : k.level === 'พอใช้' ? 'p' : 'b')));
+        var body = el('div', 'body'); var h = el('div', 'h');
+        h.appendChild(el('span', '', k.name)); h.appendChild(el('span', 'tag lv-' + k.level, k.level));
+        body.appendChild(h); if (k.why) body.appendChild(el('p', '', k.why));
+        d.appendChild(body); c.appendChild(d);
+      });
+    }
+    [block('good', 'ทำได้ดี', w.good), block('lim', 'ยังขาด', w.limits), block('fix', 'สิ่งที่ต้องแก้', w.fix),
+     textBlock('adv', 'คำแนะนำจากครู', w.advice), textBlock('lim', 'เทียบกับเค้าโครง', w.outline)
+    ].forEach(function (x) { if (x) c.appendChild(x); });
+    wrap.appendChild(c);
+    var b2 = el('div', 'center'); var back2 = el('button', 'link', '‹ กลับไปหน้ารวม'); back2.onclick = showList; b2.appendChild(back2); wrap.appendChild(b2);
+    v.appendChild(wrap);
+    window.scrollTo(0, 0);
+  }
+
+  function signOut() { DATA = null; $('view').classList.add('hidden'); $('login').classList.remove('hidden'); $('no').value = ''; $('code').value = ''; $('err').style.display = 'none'; window.scrollTo(0, 0); }
+
+  $('go').onclick = go;
+  $('no').addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); $('code').focus(); } });
+  $('code').addEventListener('keydown', function (e) { if (e.key === 'Enter') go(); });
+  ['no', 'code'].forEach(function (id) { $(id).addEventListener('input', function () { this.value = this.value.replace(/\D/g, ''); }); });
+  fetch(API + '?api=info').then(function (r) { return r.json(); }).then(function (info) {
+    $('title').textContent = info.title;
+    if (info.updated) $('updated').textContent = 'ข้อมูลล่าสุด ณ ' + info.updated;
+  }).catch(function () {});
+</script>
+</body>
+</html>
