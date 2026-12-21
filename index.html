@@ -163,6 +163,48 @@
   .link { background:none; color:var(--navy); min-height:44px; padding:8px 4px; text-decoration:underline; font-weight:600; }
   .center { text-align:center; }
 
+
+  /* ---------- admin ---------- */
+  .adminlink { background:none; color:var(--mute); font-weight:600; font-size:14px; text-decoration:underline; min-height:40px; width:100%; margin-top:6px; }
+  #adminlogin { max-width:440px; margin:0 auto 14px; padding:26px 22px 22px; }
+  #adminlogin .lock { background:linear-gradient(135deg,#7c3aed,#a78bfa); box-shadow:0 8px 18px rgba(124,58,237,.3); }
+  #adminlogin input { letter-spacing:1px; }
+  .admbar { display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; }
+  .admbar h2 { color:#5b21b6; }
+  .badge { background:#ede9fe; color:#5b21b6; border-radius:999px; padding:2px 12px; font-size:13.5px; font-weight:700; }
+  .tabs { display:flex; gap:6px; margin:14px 0 12px; background:#e9eef7; padding:5px; border-radius:14px; }
+  .tabs button { flex:1; min-height:44px; background:transparent; color:#475569; font-size:15.5px; border-radius:10px; }
+  .tabs button.on { background:#fff; color:var(--navy); box-shadow:0 1px 4px rgba(15,23,42,.12); }
+  .set { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:12px 0; border-top:1px solid var(--line); }
+  .set:first-of-type { border-top:0; }
+  .set .t b { display:block; font-size:16.5px; } .set .t small { color:var(--mute); font-size:13.5px; }
+  .sw { position:relative; flex:none; width:54px; height:32px; margin:0; display:block; }
+  .sw input { position:absolute; inset:0; width:100%; height:100%; opacity:0; margin:0; cursor:pointer; min-height:0; z-index:2; }
+  .sw i { position:absolute; inset:0; background:#cbd5e1; border-radius:99px; transition:background .15s; }
+  .sw i::after { content:''; position:absolute; top:3px; left:3px; width:26px; height:26px; background:#fff; border-radius:50%; box-shadow:0 1px 3px rgba(0,0,0,.3); transition:transform .15s; }
+  .sw input:checked + i { background:var(--goodB); } .sw input:checked + i::after { transform:translateX(22px); }
+  .seg { display:inline-flex; background:#e9eef7; border-radius:10px; padding:3px; }
+  .seg button { min-height:40px; padding:0 14px; white-space:nowrap; background:transparent; color:#475569; border-radius:8px; }
+  .seg button.on { background:var(--navy); color:#fff; }
+  textarea, .tin { width:100%; font:inherit; font-size:16px; padding:10px 12px; border:1.5px solid #cbd5e1; border-radius:12px; background:#f8fafc; color:var(--ink); letter-spacing:0; text-align:left; min-height:44px; -webkit-appearance:none; appearance:none; }
+  textarea { min-height:84px; resize:vertical; }
+  .sm { background:var(--navy); color:#fff; min-height:44px; padding:0 18px; font-size:15.5px; margin-top:8px; }
+  .sm.ghost { background:#e9eef7; color:var(--navy); }
+  .sm.warn { background:#fff7ed; color:var(--warnT); border:1.5px solid var(--warnB); }
+  .tw { overflow-x:auto; -webkit-overflow-scrolling:touch; margin:0 -6px; }
+  table { border-collapse:collapse; width:100%; font-size:15px; min-width:440px; }
+  th, td { padding:9px 8px; text-align:center; border-bottom:1px solid var(--line); white-space:nowrap; }
+  th { background:var(--bg); color:#334155; font-size:13.5px; position:sticky; top:0; }
+  td.l, th.l { text-align:left; }
+  td .p { color:var(--goodT); font-weight:700; } td .f { color:var(--warnT); font-weight:700; } td .n { color:#94a3b8; }
+  td.sum { font-weight:700; color:var(--navy); }
+  .code { font-family:ui-monospace,Menlo,Consolas,monospace; letter-spacing:2px; background:#f1f5f9; border-radius:8px; padding:3px 8px; min-width:80px; display:inline-block; cursor:pointer; touch-action:manipulation; border:0; font-weight:600; color:var(--ink); min-height:32px; }
+  .lk { color:var(--badT); font-weight:700; font-size:13px; }
+  .eye { background:#e9eef7; color:var(--navy); min-height:36px; padding:0 12px; font-size:14px; }
+  .toast { position:fixed; left:50%; bottom:calc(20px + env(safe-area-inset-bottom)); transform:translateX(-50%); background:#0f172a; color:#fff; padding:10px 18px; border-radius:99px; font-size:15px; z-index:20; box-shadow:0 8px 24px rgba(0,0,0,.3); }
+  .prevbar { background:#ede9fe; color:#5b21b6; border-radius:14px; padding:10px 14px; margin-bottom:12px; display:flex; justify-content:space-between; align-items:center; gap:10px; font-weight:600; }
+  .prevbar button { background:#5b21b6; color:#fff; min-height:40px; padding:0 14px; font-size:14.5px; }
+
   /* ---------- tablet / big screen ---------- */
   @media (min-width:600px) { body { font-size:18px; } .card { padding:24px; } main { padding-left:24px; padding-right:24px; } .topbar { margin-left:-24px; margin-right:-24px; padding-left:24px; padding-right:24px; } }
   @media (max-width:360px) { .stat b { font-size:20px; } .row { padding:10px; } .sc { min-width:50px; font-size:19px; } }
@@ -190,6 +232,19 @@
     <button id="go" class="primary">ดูผล</button>
     <div id="err" class="err" role="alert"></div>
     <div class="hint center">ลืมรหัส บอกครูได้ · อย่าบอกรหัสให้คนอื่น</div>
+    <button id="toadmin" class="adminlink">สำหรับครู</button>
+  </section>
+  <section id="adminlogin" class="card hidden">
+    <div class="lock" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6l8-3z"/><path d="M9 12l2 2 4-4"/></svg>
+    </div>
+    <h2>เมนูครู</h2>
+    <div class="sub">ใส่รหัสแอดมินของครู</div>
+    <label for="acode">รหัสแอดมิน</label>
+    <input id="acode" type="password" autocomplete="current-password" enterkeyhint="go" placeholder="รหัสแอดมิน">
+    <button id="ago" class="primary" style="background:linear-gradient(135deg,#7c3aed,#a78bfa);box-shadow:0 8px 18px rgba(124,58,237,.28)">เข้าสู่ระบบครู</button>
+    <div id="aerr" class="err" role="alert"></div>
+    <button id="backstu" class="adminlink">‹ กลับหน้านักเรียน</button>
   </section>
   <section id="view" class="hidden"></section>
 </main>
@@ -258,12 +313,13 @@
     }
     if (DATA.message) c.appendChild(el('div', 'msg', DATA.message));
     parent.appendChild(c);
-    var out = el('button', 'link', 'ออกจากระบบ'); out.onclick = signOut; parent.appendChild(out);
+    var out = el('button', 'link', PREVIEW ? '‹ กลับเมนูครู' : 'ออกจากระบบ'); out.onclick = PREVIEW ? backToAdmin : signOut; parent.appendChild(out);
   }
 
   function showList() {
     $('login').classList.add('hidden');
     var v = $('view'); v.innerHTML = ''; v.classList.remove('hidden');
+    if (PREVIEW) { var pb = el('div', 'prevbar'); pb.appendChild(el('span', '', 'โหมดครู: ดูแทนนักเรียน (เปิดทุกใบงาน)')); var bb = el('button', '', 'กลับเมนูครู'); bb.onclick = backToAdmin; pb.appendChild(bb); v.appendChild(pb); }
     var lay = el('div', 'layout'); var side = el('div', 'side'); var main = el('div', 'works');
     profile(side);
     var card = el('div', 'card');
@@ -345,7 +401,149 @@
 
   function signOut() { DATA = null; $('view').classList.add('hidden'); $('login').classList.remove('hidden'); $('no').value = ''; $('code').value = ''; $('err').style.display = 'none'; window.scrollTo(0, 0); }
 
+
+  /* ================= teacher admin ================= */
+  var TOKEN = null, ADM = null, PREVIEW = false, TAB = 'set';
+  function apost(obj) {
+    obj.token = TOKEN;
+    return fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(obj) })
+      .then(function (r) { if (!r.ok) throw new Error('http'); return r.json(); })
+      .then(function (r) { if (r.expired) { adminOut(); showAErr(r.error); throw new Error('expired'); } return r; });
+  }
+  function showAErr(m) { var e = $('aerr'); e.textContent = m; e.style.display = 'block'; }
+  function toast(t) { var d = el('div', 'toast', t); document.body.appendChild(d); setTimeout(function () { d.remove(); }, 1800); }
+  function showLogin(which) { ['login', 'adminlogin', 'view'].forEach(function (id) { $(id).classList.toggle('hidden', id !== which); }); window.scrollTo(0, 0); }
+
+  function adminLogin() {
+    $('aerr').style.display = 'none';
+    var c = $('acode').value; if (!c) { showAErr('ใส่รหัสแอดมินก่อน'); return; }
+    var b = $('ago'); b.disabled = true; b.textContent = 'กำลังตรวจ…';
+    fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'adminLogin', code: c }) })
+      .then(function (r) { return r.json(); })
+      .then(function (r) {
+        b.disabled = false; b.textContent = 'เข้าสู่ระบบครู';
+        if (r.error) { showAErr(r.error); return; }
+        TOKEN = r.token; $('acode').value = ''; loadAdmin();
+      }).catch(function () { b.disabled = false; b.textContent = 'เข้าสู่ระบบครู'; showAErr('เชื่อมต่อไม่ได้ ลองใหม่อีกครั้ง'); });
+  }
+  function adminOut() {
+    if (TOKEN) { try { apost({ action: 'adminLogout' }).catch(function () {}); } catch (e) {} }
+    TOKEN = null; ADM = null; PREVIEW = false; DATA = null; $('acode').value = ''; showLogin('adminlogin');
+  }
+  function loadAdmin() {
+    apost({ action: 'adminGet' }).then(function (r) { ADM = r; PREVIEW = false; showAdmin(); }).catch(function () {});
+  }
+
+  function setKey(key, value, done) {
+    apost({ action: 'adminSet', key: key, value: value }).then(function (r) {
+      if (r.error) { toast(r.error); if (done) done(false); return; }
+      ADM.settings[key] = value; toast('บันทึกแล้ว ✓'); if (done) done(true);
+    }).catch(function () { toast('บันทึกไม่ได้ ลองใหม่'); if (done) done(false); });
+  }
+
+  function showAdmin() {
+    showLogin('view');
+    var v = $('view'); v.innerHTML = ''; v.classList.remove('hidden');
+    var wrap = el('div', 'detail-wrap');
+    var top = el('div', 'card'); var bar = el('div', 'admbar');
+    var l = el('div'); l.appendChild(el('h2', '', 'เมนูครู ')); l.firstChild.appendChild(el('span', 'badge', 'แอดมิน')); bar.appendChild(l);
+    var out = el('button', 'sm ghost', 'ออกจากระบบ'); out.style.marginTop = '0'; out.onclick = adminOut; bar.appendChild(out);
+    top.appendChild(bar);
+    var tabs = el('div', 'tabs');
+    [['set', 'ตั้งค่า'], ['ov', 'ภาพรวม'], ['st', 'นักเรียน']].forEach(function (t) {
+      var b = el('button', TAB === t[0] ? 'on' : '', t[1]); b.onclick = function () { TAB = t[0]; showAdmin(); }; tabs.appendChild(b);
+    });
+    top.appendChild(tabs);
+    var body = el('div');
+    if (TAB === 'set') tabSettings(body); else if (TAB === 'ov') tabOverview(body); else tabStudents(body);
+    top.appendChild(body); wrap.appendChild(top); v.appendChild(wrap);
+  }
+
+  function switchRow(label, sub, key) {
+    var d = el('div', 'set'); var t = el('div', 't'); t.appendChild(el('b', '', label)); if (sub) t.appendChild(el('small', '', sub)); d.appendChild(t);
+    var sw = el('label', 'sw'); var cb = el('input'); cb.type = 'checkbox'; cb.checked = ADM.settings[key] === 'ใช่'; cb.setAttribute('aria-label', label);
+    cb.onchange = function () { var want = cb.checked; setKey(key, want ? 'ใช่' : 'ไม่', function (ok) { if (!ok) cb.checked = !want; }); };
+    sw.appendChild(cb); sw.appendChild(el('i')); d.appendChild(sw); return d;
+  }
+  function textRow(label, key, multi) {
+    var d = el('div', 'set'); d.style.display = 'block';
+    d.appendChild(el('b', '', label)); d.firstChild.style.display = 'block';
+    var f = multi ? el('textarea') : el('input', 'tin'); if (!multi) f.type = 'text'; f.value = ADM.settings[key] || ''; f.style.marginTop = '6px';
+    d.appendChild(f);
+    var b = el('button', 'sm', 'บันทึก'); b.onclick = function () { setKey(key, f.value); }; d.appendChild(b); return d;
+  }
+  function tabSettings(body) {
+    body.appendChild(el('h3', '', 'เปิด/ปิดให้นักเรียนดูผล')).style.marginTop = '4px';
+    for (var w = 3; w <= 8; w++) body.appendChild(switchRow('ใบงานที่ ' + w, w >= 7 ? 'ผลเบื้องต้น' : '', 'เปิดให้ดู ใบงานที่ ' + w));
+    body.appendChild(switchRow('คะแนนสะสม', 'หน่วย 1 + หน่วย 2', 'เปิดให้ดู คะแนนสะสม'));
+    var p = el('div', 'set'); var t = el('div', 't'); t.appendChild(el('b', '', 'หน่วย 2 ใช้แบบ')); t.appendChild(el('small', '', 'ก = นับใบงาน 8 เมื่อใบงาน 7 ผ่าน · ข = นับทุกกลุ่')); p.appendChild(t);
+    var seg = el('div', 'seg');
+    ['ก', 'ข'].forEach(function (x) {
+      var b = el('button', ADM.settings['หน่วย 2 ใช้แบบ'] === x ? 'on' : '', 'แบบ ' + x);
+      b.onclick = function () { setKey('หน่วย 2 ใช้แบบ', x, function (ok) { if (ok) { loadAdminKeep(); } }); }; seg.appendChild(b);
+    });
+    p.appendChild(seg); body.appendChild(p);
+    body.appendChild(el('h3', '', 'ข้อความบนหน้าเว็บ'));
+    body.appendChild(textRow('ข้อความถึงนักเรียน', 'ข้อความถึงนักเรียน', true));
+    body.appendChild(textRow('ชื่อหน้าเว็บ', 'ชื่อหน้าเว็บ', false));
+    body.appendChild(textRow('ข้อมูลล่าสุด ณ (วันที่)', 'ข้อมูลล่าสุด ณ', false));
+  }
+  function loadAdminKeep() { apost({ action: 'adminGet' }).then(function (r) { ADM = r; showAdmin(); }).catch(function () {}); }
+
+  function tabOverview(body) {
+    body.appendChild(el('div', 'hint', 'ผลทุกกลุ่ม · แบบ ' + (ADM.settings['หน่วย 2 ใช้แบบ'] === 'ข' ? 'ข' : 'ก'))).style.marginTop = '0';
+    var tw = el('div', 'tw'); var t = el('table'); var hr = el('tr');
+    ['กลุ่ม', 'ใบ3', 'ใบ4', 'ใบ5', 'ใบ6', 'ใบ7', 'ใบ8', 'หน่วย1', 'หน่วย2', 'รวม'].forEach(function (x, i) { hr.appendChild(el('th', i === 0 ? 'l' : '', x)); });
+    t.appendChild(hr);
+    ADM.groups.forEach(function (g) {
+      var tr = el('tr'); tr.appendChild(el('td', 'l', g.group));
+      for (var w = 3; w <= 8; w++) {
+        var c = el('td'); var x = g.ws[w];
+        if (!x) c.appendChild(el('span', 'n', '–'));
+        else { var s = el('span', x.result === 'ผ่าน' ? 'p' : x.result === 'ยังไม่ส่ง' ? 'n' : 'f', x.score || '–'); c.appendChild(s); }
+        tr.appendChild(c);
+      }
+      tr.appendChild(el('td', '', g.u1)); tr.appendChild(el('td', '', g.u2)); tr.appendChild(el('td', 'sum', g.sum)); t.appendChild(tr);
+    });
+    tw.appendChild(t); body.appendChild(tw);
+    body.appendChild(el('div', 'legend', 'ตัวเลขสีเขียว = ผ่าน · สีส้ม = ยังไม่ผ่าน · – = ยังไม่มีผล'));
+  }
+
+  function tabStudents(body) {
+    var locked = ADM.students.filter(function (s) { return s.locked; }).length;
+    var top = el('div', 'admbar'); top.appendChild(el('div', 'hint', 'นักเรียน ' + ADM.students.length + ' คน' + (locked ? ' · ถูกล็อก ' + locked + ' คน' : '')));
+    var ul = el('button', 'sm warn', 'ปลดล็อกทุกคน'); ul.style.marginTop = '0';
+    ul.onclick = function () { apost({ action: 'adminUnlock' }).then(function () { toast('ปลดล็อกแล้ว ✓'); loadAdminKeep(); }).catch(function () {}); };
+    top.appendChild(ul); body.appendChild(top);
+    var tw = el('div', 'tw'); var t = el('table'); t.style.minWidth = '0'; var hr = el('tr');
+    ['เลขที่', 'ชื่อ / กลุ่ม', 'รหัส'].forEach(function (x, i) { hr.appendChild(el('th', i === 1 ? 'l' : '', x)); }); t.appendChild(hr);
+    ADM.students.forEach(function (s) {
+      var tr = el('tr'); tr.appendChild(el('td', '', s.no));
+      var n = el('td', 'l', s.name); n.style.whiteSpace = 'normal'; n.appendChild(el('div', 'hint', s.group)); n.lastChild.style.margin = '0';
+      if (s.locked) n.appendChild(el('div', 'lk', 'ถูกล็อก'));
+      var pv = el('button', 'eye', 'ดูหน้านักเรียน'); pv.style.marginTop = '6px'; pv.onclick = function () { adminPreview(s.no); }; n.appendChild(pv); tr.appendChild(n);
+      var c = el('td'); var cb = el('button', 'code', '••••••'); var shown = false;
+      cb.onclick = function () { shown = !shown; cb.textContent = shown ? (s.code || '(ไม่มี)') : '••••••'; };
+      c.appendChild(cb); tr.appendChild(c);
+      t.appendChild(tr);
+    });
+    tw.appendChild(t); body.appendChild(tw);
+    body.appendChild(el('div', 'legend', 'แตะที่รหัสเพื่อดู/ซ่อน · อย่าแคปหน้านี้ส่งต่อ'));
+  }
+
+  function adminPreview(no) {
+    apost({ action: 'adminPreview', no: no }).then(function (r) {
+      if (r.error) { toast(r.error); return; }
+      DATA = r; PREVIEW = true; showList();
+    }).catch(function () {});
+  }
+  function backToAdmin() { PREVIEW = false; DATA = null; showAdmin(); }
+
   $('go').onclick = go;
+  $('toadmin').onclick = function () { $('aerr').style.display = 'none'; showLogin('adminlogin'); };
+  $('backstu').onclick = function () { showLogin('login'); };
+  $('ago').onclick = adminLogin;
+  $('acode').addEventListener('keydown', function (e) { if (e.key === 'Enter') adminLogin(); });
   $('no').addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); $('code').focus(); } });
   $('code').addEventListener('keydown', function (e) { if (e.key === 'Enter') go(); });
   ['no', 'code'].forEach(function (id) { $(id).addEventListener('input', function () { this.value = this.value.replace(/\D/g, ''); }); });
