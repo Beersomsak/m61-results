@@ -450,12 +450,12 @@
     var out = el('button', 'sm ghost', 'ออกจากระบบ'); out.style.marginTop = '0'; out.onclick = adminOut; bar.appendChild(out);
     top.appendChild(bar);
     var tabs = el('div', 'tabs');
-    [['set', 'ตั้งค่า'], ['ov', 'ภาพรวม'], ['st', 'นักเรียน']].forEach(function (t) {
+    [['set', 'ตั้งค่า'], ['ov', 'ภาพรวม'], ['st', 'นักเรียน'], ['up', 'อัปโหลด']].forEach(function (t) {
       var b = el('button', TAB === t[0] ? 'on' : '', t[1]); b.onclick = function () { TAB = t[0]; showAdmin(); }; tabs.appendChild(b);
     });
     top.appendChild(tabs);
     var body = el('div');
-    if (TAB === 'set') tabSettings(body); else if (TAB === 'ov') tabOverview(body); else tabStudents(body);
+    if (TAB === 'set') tabSettings(body); else if (TAB === 'ov') tabOverview(body); else if (TAB === 'up') tabUpload(body); else tabStudents(body);
     top.appendChild(body); wrap.appendChild(top); v.appendChild(wrap);
   }
 
@@ -543,6 +543,71 @@
     });
     tw.appendChild(t); body.appendChild(tw);
     body.appendChild(el('div', 'legend', 'แตะที่รหัสเพื่อดู/ซ่อน · อย่าแคปหน้านี้ส่งต่อ'));
+  }
+
+
+  /* ---------- upload results ---------- */
+  var UP = null, UPRES = null;
+  function tabUpload(body) {
+    body.appendChild(el('h3', '', 'อัปโหลดผลตรวจและคะแนน')).style.marginTop = '4px';
+    var how = el('div', 'hint', 'เลือกไฟล์ ค33206_ผลตรวจสำหรับอัปโหลด.json (ผมสร้างให้ด้วย python results/export_viewer.py ในโฟลเดอร์ outputs/ระบบดูผลตรวจ) ไฟล์นี้ไม่มีรหัสและชื่อนักเรียน');
+    how.style.marginTop = '0'; body.appendChild(how);
+    var fi = el('input'); fi.type = 'file'; fi.accept = '.json,application/json'; fi.style.cssText = 'margin-top:10px;width:100%;font-size:16px';
+    body.appendChild(fi);
+    var box = el('div'); body.appendChild(box);
+    function render() {
+      box.innerHTML = '';
+      if (UPRES) {
+        var d = el('div', 'prevbar'); d.style.display = 'block'; d.style.marginTop = '12px';
+        var o = UPRES;
+        var lines = ['อัปโหลดเรียบร้อย ✓', 'แก้แถวเดิม ' + o.updatedRows + ' · เพิ่มแถวใหม่ ' + o.addedRows + ' · คะแนนสะสม ' + o.totalsUpdated + ' กลุ่ม'];
+        if (o.newWs && o.newWs.length) lines.push('เพิ่มใบงานใหม่: ' + o.newWs.join(', ') + ' (สวิตช์ยังปิดอยู่ ไปเปิดที่แท็บ ตั้งค่า เมื่อพร้อม)');
+        if (o.date) lines.push('อัปเดตวันที่ข้อมูลล่าสุดแล้ว');
+        lines.forEach(function (t, i) { var r = el('div', '', t); if (i === 0) r.style.fontWeight = '800'; d.appendChild(r); });
+        box.appendChild(d);
+      }
+      if (!UP) return;
+      var rows = UP.data.results.rows, hd = UP.data.results.headers, wi = hd.indexOf('ใบงาน'), gi = hd.indexOf('กลุ่ม');
+      var per = {}, gs = {};
+      rows.forEach(function (r) { var w = String(r[wi]).replace(/\D/g, ''); per[w] = (per[w] || 0) + 1; gs[r[gi]] = 1; });
+      var card = el('div', 'set'); card.style.display = 'block'; card.style.marginTop = '12px';
+      card.appendChild(el('b', '', 'ไฟล์: ' + UP.name)); card.firstChild.style.display = 'block';
+      var ul = el('div', 'hint', rows.length + ' แถวผลตรวจ · ' + Object.keys(gs).length + ' กลุ่ม · ใบงาน ' + Object.keys(per).sort(function (a, b) { return a - b; }).join(', ') + ' · คะแนนสะสม ' + (UP.data.totals ? UP.data.totals.rows.length : 0) + ' กลุ่ม' + (UP.data.updated ? ' · ข้อมูล ณ ' + UP.data.updated : ''));
+      ul.style.marginTop = '4px'; card.appendChild(ul);
+      var known = Object.keys(per).filter(function (w) { return ADM.wsList.indexOf(Number(w)) < 0; });
+      if (known.length) { var nw = el('div', 'hint', 'ใบงานที่ยังไม่มีในระบบ จะถูกเพิ่มแบบปิด: ' + known.join(', ')); nw.style.color = 'var(--warnT)'; card.appendChild(nw); }
+      var lab = el('label'); lab.style.cssText = 'display:flex;gap:10px;align-items:center;margin-top:10px;font-size:15.5px';
+      var cb = el('input'); cb.type = 'checkbox'; cb.checked = !!UP.data.updated; cb.style.cssText = 'width:24px;height:24px;min-height:0;margin:0;padding:0;flex:none;-webkit-appearance:checkbox;appearance:auto;accent-color:#1e3a8a';
+      lab.appendChild(cb); lab.appendChild(el('span', '', 'อัปเดตวันที่ "ข้อมูลล่าสุด ณ" ตามไฟล์')); card.appendChild(lab);
+      var warn = el('div', 'hint', 'แถวที่กลุ่มและใบงานตรงกันจะถูกแทนที่ แถวอื่นไม่ถูกแตะ · ย้อนกลับได้ที่ ไฟล์ → ประวัติเวอร์ชัน ในชีต'); card.appendChild(warn);
+      var go = el('button', 'sm', 'อัปโหลดขึ้นระบบ');
+      go.onclick = function () {
+        if (!confirm('อัปโหลด ' + rows.length + ' แถว แทนที่ข้อมูลของกลุ่ม/ใบงานที่ตรงกัน ใช่ไหม?')) return;
+        go.disabled = true; go.textContent = 'กำลังอัปโหลด…';
+        apost({ action: 'adminUpload', data: UP.data, setDate: cb.checked }).then(function (r) {
+          go.disabled = false; go.textContent = 'อัปโหลดขึ้นระบบ';
+          if (r.error) { toast(r.error); return; }
+          ADM = r.data; delete r.data; UPRES = r; UP = null; toast('อัปโหลดแล้ว ✓'); showAdmin();
+        }).catch(function () { go.disabled = false; go.textContent = 'อัปโหลดขึ้นระบบ'; toast('อัปโหลดไม่ได้ ลองใหม่'); });
+      };
+      card.appendChild(go); box.appendChild(card);
+    }
+    fi.onchange = function () {
+      UPRES = null; UP = null;
+      var f = fi.files && fi.files[0]; if (!f) { render(); return; }
+      if (f.size > 4 * 1024 * 1024) { toast('ไฟล์ใหญ่เกินไป'); render(); return; }
+      var rd = new FileReader();
+      rd.onload = function () {
+        try {
+          var d = JSON.parse(rd.result);
+          if (!d.results || !d.results.headers || !d.results.rows || d.results.headers.indexOf('กลุ่ม') < 0 || d.results.headers.indexOf('ใบงาน') < 0) throw 0;
+          UP = { name: f.name, data: d };
+        } catch (e) { toast('ไฟล์นี้ไม่ใช่ไฟล์ผลตรวจที่ถูกต้อง'); }
+        render();
+      };
+      rd.readAsText(f, 'utf-8');
+    };
+    render();
   }
 
   function adminPreview(no) {
