@@ -474,7 +474,21 @@
   }
   function tabSettings(body) {
     body.appendChild(el('h3', '', 'เปิด/ปิดให้นักเรียนดูผล')).style.marginTop = '4px';
-    for (var w = 3; w <= 8; w++) body.appendChild(switchRow('ใบงานที่ ' + w, w >= 7 ? 'ผลเบื้องต้น' : '', 'เปิดให้ดู ใบงานที่ ' + w));
+    ADM.wsList.forEach(function (w) { body.appendChild(switchRow('ใบงานที่ ' + w, w === 7 || w === 8 ? 'ผลเบื้องต้น' : '', 'เปิดให้ดู ใบงานที่ ' + w)); });
+    var add = el('div', 'set'); add.style.display = 'block';
+    var ab = el('b', '', 'เพิ่มใบงานใหม่'); ab.style.display = 'block'; add.appendChild(ab);
+    var as = el('small', '', 'เพิ่มแล้วสวิตช์ยังปิดอยู่ · ต้องใส่ผลตรวจของใบงานนั้นลงแท็บ ผลตรวจ ในชีตก่อนจึงเปิด'); as.style.cssText = 'color:var(--mute);font-size:13.5px;display:block'; add.appendChild(as);
+    var row = el('div'); row.style.cssText = 'display:flex;gap:8px;margin-top:8px';
+    var ni = el('input', 'tin'); ni.type = 'text'; ni.inputMode = 'numeric'; ni.maxLength = 2; ni.placeholder = 'เลขใบงาน เช่น ' + (Math.max.apply(null, ADM.wsList) + 1); ni.style.cssText += ';flex:1;text-align:left;letter-spacing:0';
+    var nb = el('button', 'sm', 'เพิ่ม'); nb.style.marginTop = '0'; nb.style.flex = 'none';
+    nb.onclick = function () {
+      var n = ni.value.replace(/\D/g, ''); if (!n) { toast('ใส่เลขใบงานก่อน'); return; }
+      apost({ action: 'adminAddWs', n: n }).then(function (r) {
+        if (r.error) { toast(r.error); return; }
+        ADM = r; toast('เพิ่มใบงานที่ ' + n + ' แล้ว ✓'); showAdmin();
+      }).catch(function () { toast('เพิ่มไม่ได้ ลองใหม่'); });
+    };
+    row.appendChild(ni); row.appendChild(nb); add.appendChild(row); body.appendChild(add);
     body.appendChild(switchRow('คะแนนสะสม', 'หน่วย 1 + หน่วย 2', 'เปิดให้ดู คะแนนสะสม'));
     var p = el('div', 'set'); var t = el('div', 't'); t.appendChild(el('b', '', 'หน่วย 2 ใช้แบบ')); t.appendChild(el('small', '', 'ก = นับใบงาน 8 เมื่อใบงาน 7 ผ่าน · ข = นับทุกกลุ่')); p.appendChild(t);
     var seg = el('div', 'seg');
@@ -493,16 +507,16 @@
   function tabOverview(body) {
     body.appendChild(el('div', 'hint', 'ผลทุกกลุ่ม · แบบ ' + (ADM.settings['หน่วย 2 ใช้แบบ'] === 'ข' ? 'ข' : 'ก'))).style.marginTop = '0';
     var tw = el('div', 'tw'); var t = el('table'); var hr = el('tr');
-    ['กลุ่ม', 'ใบ3', 'ใบ4', 'ใบ5', 'ใบ6', 'ใบ7', 'ใบ8', 'หน่วย1', 'หน่วย2', 'รวม'].forEach(function (x, i) { hr.appendChild(el('th', i === 0 ? 'l' : '', x)); });
+    ['กลุ่ม'].concat(ADM.wsList.map(function (w) { return 'ใบ' + w; }), ['หน่วย1', 'หน่วย2', 'รวม']).forEach(function (x, i) { hr.appendChild(el('th', i === 0 ? 'l' : '', x)); });
     t.appendChild(hr);
     ADM.groups.forEach(function (g) {
       var tr = el('tr'); tr.appendChild(el('td', 'l', g.group));
-      for (var w = 3; w <= 8; w++) {
+      ADM.wsList.forEach(function (w) {
         var c = el('td'); var x = g.ws[w];
         if (!x) c.appendChild(el('span', 'n', '–'));
         else { var s = el('span', x.result === 'ผ่าน' ? 'p' : x.result === 'ยังไม่ส่ง' ? 'n' : 'f', x.score || '–'); c.appendChild(s); }
         tr.appendChild(c);
-      }
+      });
       tr.appendChild(el('td', '', g.u1)); tr.appendChild(el('td', '', g.u2)); tr.appendChild(el('td', 'sum', g.sum)); t.appendChild(tr);
     });
     tw.appendChild(t); body.appendChild(tw);
