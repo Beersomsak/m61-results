@@ -224,14 +224,26 @@
       <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2.5"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
     </div>
     <h2>เข้าดูผลตรวจของกลุ่ม</h2>
-    <div class="sub">ใช้เลขที่และรหัส 6 ตัวที่ครูให้</div>
-    <label for="no">เลขที่</label>
-    <input id="no" inputmode="numeric" pattern="[0-9]*" maxlength="2" autocomplete="off" enterkeyhint="next" placeholder="เช่น 7">
-    <label for="code">รหัส 6 ตัว</label>
-    <input id="code" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="off" type="password" enterkeyhint="go" placeholder="••••••">
-    <button id="go" class="primary">ดูผล</button>
+    <div class="sub" id="lsub">พิมพ์ชื่อของตัวเอง แล้วกดค้นหา</div>
+    <div id="step1">
+      <label for="q">ชื่อหรือนามสกุล</label>
+      <input id="q" type="text" class="tin" autocomplete="off" enterkeyhint="search" placeholder="เช่น สมชาย">
+      <button id="find" class="primary">ค้นหาชื่อ</button>
+      <div id="found" class="list" style="margin-top:12px;grid-template-columns:1fr"></div>
+    </div>
+    <div id="step2" class="hidden">
+      <div class="msg" id="pickname"></div>
+      <label for="code" id="codelab">รหัส 6 ตัว</label>
+      <input id="code" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="off" type="password" enterkeyhint="go" placeholder="••••••">
+      <div id="row2" class="hidden">
+        <label for="code2">ใส่รหัสเดิมอีกครั้ง</label>
+        <input id="code2" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="off" type="password" enterkeyhint="go" placeholder="••••••">
+      </div>
+      <button id="go" class="primary">ดูผล</button>
+      <button id="repick" class="adminlink">‹ เลือกชื่อใหม่</button>
+    </div>
     <div id="err" class="err" role="alert"></div>
-    <div class="hint center">ลืมรหัส บอกครูได้ · อย่าบอกรหัสให้คนอื่น</div>
+    <div class="hint center">ลืมรหัส บอกครูให้รีเซ็ตได้ · อย่าบอกรหัสให้คนอื่น</div>
     <button id="toadmin" class="adminlink">สำหรับครู</button>
   </section>
   <section id="adminlogin" class="card hidden">
@@ -250,8 +262,8 @@
 </main>
 <script>
   var API = 'https://script.google.com/macros/s/AKfycbzIvy0JNkjq99TcOOiANFADqnpTVSmg1kJ7OoZfEsBCWZK4e2p8B0nFZszYVlEosUdN/exec';
-  function post(no, code) {
-    return fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ no: no, code: code }) })
+  function post(obj) {
+    return fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(obj) })
       .then(function (r) { if (!r.ok) throw new Error('http'); return r.json(); });
   }
   var DATA = null;
@@ -269,16 +281,65 @@
   function shortTitle(t) { return String(t || '').replace(/^ใบงานที่ \d+\s*/, ''); }
 
   function showError(m) { var e = $('err'); e.textContent = m; e.style.display = 'block'; }
-  function busy(on) { $('go').disabled = on; $('go').textContent = on ? 'กำลังโหลด…' : 'ดูผล'; }
+  function busy(id, on, label) { $(id).disabled = on; $(id).textContent = on ? 'กำลังโหลด…' : label; }
+  var PICK = null; // {no, name, hasPin}
+  function goLabel() { return PICK && !PICK.hasPin ? 'ตั้งรหัสและเข้าดู' : 'ดูผล'; }
+
+  function step(pick) {
+    PICK = pick;
+    $('err').style.display = 'none'; $('code').value = ''; $('code2').value = '';
+    $('step1').classList.toggle('hidden', !!pick);
+    $('step2').classList.toggle('hidden', !pick);
+    $('row2').classList.toggle('hidden', !pick || pick.hasPin);
+    $('lsub').textContent = !pick ? 'พิมพ์ชื่อของตัวเอง แล้วกดค้นหา'
+      : pick.hasPin ? 'ใส่รหัส 6 ตัวที่ตั้งไว้' : 'เข้าครั้งแรก: ตั้งรหัสตัวเลข 6 ตัวของตัวเอง จำไว้ใช้ครั้งต่อไป';
+    if (!pick) return;
+    $('pickname').textContent = pick.name + ' · เลขที่ ' + pick.no;
+    $('codelab').textContent = pick.hasPin ? 'รหัส 6 ตัว' : 'ตั้งรหัสใหม่ 6 ตัว';
+    $('go').textContent = goLabel();
+    $('code').focus();
+  }
+
+  function find() {
+    $('err').style.display = 'none'; $('found').innerHTML = '';
+    var q = $('q').value.trim();
+    if (q.length < 2) { showError('พิมพ์ชื่ออย่างน้อย 2 ตัวอักษร'); return; }
+    busy('find', true);
+    post({ action: 'find', q: q }).then(function (r) {
+      busy('find', false, 'ค้นหาชื่อ');
+      if (r.error) { showError(r.error); return; }
+      if (!r.list.length) { showError('ไม่พบชื่อนี้ ลองพิมพ์ใหม่ หรือบอกครู'); return; }
+      r.list.forEach(function (x) {
+        var b = el('button', 'row'); var n = el('div', 'n');
+        n.appendChild(el('b', '', x.name)); n.appendChild(el('small', '', 'เลขที่ ' + x.no));
+        b.appendChild(n); b.appendChild(el('span', 'go', '›'));
+        b.onclick = function () {
+          if (!x.hasPin && !r.open) { showError('ครูปิดการตั้งรหัสใหม่อยู่ บอกครูให้เปิด'); return; }
+          step(x);
+        };
+        $('found').appendChild(b);
+      });
+      if (r.more) $('found').appendChild(el('div', 'hint', 'ยังมีชื่ออื่นอีก พิมพ์ชื่อให้ยาวขึ้น'));
+    }).catch(function () { busy('find', false, 'ค้นหาชื่อ'); showError('เชื่อมต่อไม่ได้ ลองใหม่อีกครั้ง'); });
+  }
 
   function go() {
     $('err').style.display = 'none';
-    if (!$('no').value || !$('code').value) { showError('กรอกเลขที่และรหัสให้ครบก่อน'); return; }
-    busy(true);
+    if (!PICK) return;
+    var code = $('code').value;
+    if (code.length !== 6) { showError('รหัสต้องเป็นตัวเลข 6 ตัว'); return; }
+    if (!PICK.hasPin && code !== $('code2').value) { showError('รหัสสองช่องไม่ตรงกัน'); return; }
+    var label = goLabel();
+    busy('go', true);
     if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
-    post($('no').value, $('code').value)
-      .then(function (r) { busy(false); if (r.error) { showError(r.error); return; } DATA = r; $('code').value = ''; showList(); })
-      .catch(function () { busy(false); showError('เชื่อมต่อไม่ได้ ลองใหม่อีกครั้ง'); });
+    post(PICK.hasPin ? { no: PICK.no, code: code } : { action: 'setPin', no: PICK.no, code: code })
+      .then(function (r) {
+        busy('go', false, label);
+        if (r.taken) { step({ no: PICK.no, name: PICK.name, hasPin: true }); showError(r.error); return; }
+        if (r.error) { showError(r.error); return; }
+        DATA = r; $('code').value = ''; $('code2').value = ''; showList();
+      })
+      .catch(function () { busy('go', false, label); showError('เชื่อมต่อไม่ได้ ลองใหม่อีกครั้ง'); });
   }
 
   function initial(name) { var n = String(name || '').replace(/^(นางสาว|นาย|นาง|เด็กหญิง|เด็กชาย|ด\.ช\.|ด\.ญ\.)\s*/, ''); return n.charAt(0) || '?'; }
@@ -399,7 +460,7 @@
     window.scrollTo(0, 0);
   }
 
-  function signOut() { DATA = null; $('view').classList.add('hidden'); $('login').classList.remove('hidden'); $('no').value = ''; $('code').value = ''; $('err').style.display = 'none'; window.scrollTo(0, 0); }
+  function signOut() { DATA = null; $('view').classList.add('hidden'); $('login').classList.remove('hidden'); $('q').value = ''; $('found').innerHTML = ''; step(null); window.scrollTo(0, 0); }
 
 
   /* ================= teacher admin ================= */
@@ -490,7 +551,8 @@
     };
     row.appendChild(ni); row.appendChild(nb); add.appendChild(row); body.appendChild(add);
     body.appendChild(switchRow('คะแนนสะสม', 'หน่วย 1 + หน่วย 2', 'เปิดให้ดู คะแนนสะสม'));
-    var p = el('div', 'set'); var t = el('div', 't'); t.appendChild(el('b', '', 'หน่วย 2 ใช้แบบ')); t.appendChild(el('small', '', 'ก = นับใบงาน 8 เมื่อใบงาน 7 ผ่าน · ข = นับทุกกลุ่')); p.appendChild(t);
+    body.appendChild(switchRow('ให้นักเรียนตั้งรหัสใหม่', 'ปิดเมื่อตั้งครบแล้ว จะได้ไม่มีใครตั้งแทนกัน', 'เปิดให้ตั้งรหัส'));
+    var p = el('div', 'set'); var t = el('div', 't'); t.appendChild(el('b', '', 'หน่วย 2 ใช้แบบ')); t.appendChild(el('small', '', 'ก = นับใบงาน 8 เมื่อใบงาน 7 ผ่าน · ข = นับทุกกลุ่ม')); p.appendChild(t);
     var seg = el('div', 'seg');
     ['ก', 'ข'].forEach(function (x) {
       var b = el('button', ADM.settings['หน่วย 2 ใช้แบบ'] === x ? 'on' : '', 'แบบ ' + x);
@@ -525,7 +587,8 @@
 
   function tabStudents(body) {
     var locked = ADM.students.filter(function (s) { return s.locked; }).length;
-    var top = el('div', 'admbar'); top.appendChild(el('div', 'hint', 'นักเรียน ' + ADM.students.length + ' คน' + (locked ? ' · ถูกล็อก ' + locked + ' คน' : '')));
+    var set = ADM.students.filter(function (s) { return s.hasPin; }).length;
+    var top = el('div', 'admbar'); top.appendChild(el('div', 'hint', 'นักเรียน ' + ADM.students.length + ' คน · ตั้งรหัสแล้ว ' + set + ' คน' + (locked ? ' · ถูกล็อก ' + locked + ' คน' : '')));
     var ul = el('button', 'sm warn', 'ปลดล็อกทุกคน'); ul.style.marginTop = '0';
     ul.onclick = function () { apost({ action: 'adminUnlock' }).then(function () { toast('ปลดล็อกแล้ว ✓'); loadAdminKeep(); }).catch(function () {}); };
     top.appendChild(ul); body.appendChild(top);
@@ -536,13 +599,21 @@
       var n = el('td', 'l', s.name); n.style.whiteSpace = 'normal'; n.appendChild(el('div', 'hint', s.group)); n.lastChild.style.margin = '0';
       if (s.locked) n.appendChild(el('div', 'lk', 'ถูกล็อก'));
       var pv = el('button', 'eye', 'ดูหน้านักเรียน'); pv.style.marginTop = '6px'; pv.onclick = function () { adminPreview(s.no); }; n.appendChild(pv); tr.appendChild(n);
-      var c = el('td'); var cb = el('button', 'code', '••••••'); var shown = false;
-      cb.onclick = function () { shown = !shown; cb.textContent = shown ? (s.code || '(ไม่มี)') : '••••••'; };
-      c.appendChild(cb); tr.appendChild(c);
+      var c = el('td');
+      if (!s.hasPin) c.appendChild(el('span', 'hint', 'ยังไม่ตั้ง'));
+      else {
+        var rb = el('button', 'eye', 'รีเซ็ต');
+        rb.onclick = function () {
+          if (!confirm('รีเซ็ตรหัสของ ' + s.name + ' ใช่ไหม? นักเรียนต้องตั้งรหัสใหม่')) return;
+          apost({ action: 'adminResetPin', no: s.no }).then(function () { toast('รีเซ็ตแล้ว ✓'); loadAdminKeep(); }).catch(function () { toast('รีเซ็ตไม่ได้ ลองใหม่'); });
+        };
+        c.appendChild(rb);
+      }
+      tr.appendChild(c);
       t.appendChild(tr);
     });
     tw.appendChild(t); body.appendChild(tw);
-    body.appendChild(el('div', 'legend', 'แตะที่รหัสเพื่อดู/ซ่อน · อย่าแคปหน้านี้ส่งต่อ'));
+    body.appendChild(el('div', 'legend', 'ครูดูรหัสของนักเรียนไม่ได้ · ลืมรหัสหรือมีคนตั้งแทน ให้กดรีเซ็ต'));
   }
 
 
@@ -623,9 +694,12 @@
   $('backstu').onclick = function () { showLogin('login'); };
   $('ago').onclick = adminLogin;
   $('acode').addEventListener('keydown', function (e) { if (e.key === 'Enter') adminLogin(); });
-  $('no').addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); $('code').focus(); } });
-  $('code').addEventListener('keydown', function (e) { if (e.key === 'Enter') go(); });
-  ['no', 'code'].forEach(function (id) { $(id).addEventListener('input', function () { this.value = this.value.replace(/\D/g, ''); }); });
+  $('find').onclick = find;
+  $('repick').onclick = function () { step(null); };
+  $('q').addEventListener('keydown', function (e) { if (e.key === 'Enter') find(); });
+  $('code').addEventListener('keydown', function (e) { if (e.key === 'Enter') { if (PICK && !PICK.hasPin) $('code2').focus(); else go(); } });
+  $('code2').addEventListener('keydown', function (e) { if (e.key === 'Enter') go(); });
+  ['code', 'code2'].forEach(function (id) { $(id).addEventListener('input', function () { this.value = this.value.replace(/\D/g, ''); }); });
   fetch(API + '?api=info').then(function (r) { return r.json(); }).then(function (info) {
     $('title').textContent = info.title;
     if (info.updated) $('updated').textContent = 'ข้อมูลล่าสุด ณ ' + info.updated;
