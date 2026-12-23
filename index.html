@@ -182,7 +182,25 @@
   .prevbar { background:var(--tint); color:var(--deep); border:1px solid var(--navy); padding:10px 14px; margin-bottom:14px; display:flex; justify-content:space-between; align-items:center; gap:10px; font-weight:600; }
   .prevbar button { background:var(--navy); color:#fff; min-height:42px; padding:0 14px; font-size:15px; flex:none; }
   @media (max-width:479px) { .logo { width:52px; } .mast .wrap { gap:12px; } .works .more { display:none; } }
-  @media (prefers-reduced-motion:reduce) { * { transition:none !important; } }
+
+  /* ---------- waiting popup: a worksheet ticking its own answers ---------- */
+  .wait { width:min(300px,calc(100vw - 48px)); padding:22px 20px 20px; border:0; border-top:5px solid var(--gold); border-radius:var(--r); text-align:center; color:var(--ink); outline:none; }
+  .wait::backdrop { background:rgba(11,55,114,.55); }
+  .wait svg { width:170px; height:auto; display:block; margin:0 auto 8px; overflow:visible; }
+  .wait b { display:block; font-size:19px; color:var(--deep); } .wait p { margin:2px 0 0; color:var(--mute); font-size:16px; }
+  .w-body { animation:w-hop 1.2s ease-in-out infinite; transform-origin:80px 150px; }
+  .w-shadow { animation:w-shadow 1.2s ease-in-out infinite; transform-origin:80px 156px; }
+  .w-eye { animation:w-blink 3.6s infinite; transform-box:fill-box; transform-origin:center; }
+  .w-tick { stroke-dasharray:26; animation:w-tick 3.6s infinite; } .w-t2 { animation-name:w-tick2; } .w-t3 { animation-name:w-tick3; }
+  .w-pen { animation:w-pen 3.6s ease-in-out infinite; }
+  @keyframes w-hop { 0%,100% { transform:scale(1.03,.97); } 45% { transform:translateY(-9px) scale(.98,1.02); } }
+  @keyframes w-shadow { 0%,100% { transform:scaleX(1); } 45% { transform:scaleX(.78); } }
+  @keyframes w-blink { 0%,44%,50%,100% { transform:scaleY(1); } 47% { transform:scaleY(.1); } }
+  @keyframes w-tick { 0%,6% { stroke-dashoffset:26; } 16%,92% { stroke-dashoffset:0; opacity:1; } 98%,100% { stroke-dashoffset:0; opacity:0; } }
+  @keyframes w-tick2 { 0%,32% { stroke-dashoffset:26; } 42%,92% { stroke-dashoffset:0; opacity:1; } 98%,100% { stroke-dashoffset:0; opacity:0; } }
+  @keyframes w-tick3 { 0%,58% { stroke-dashoffset:26; } 68%,92% { stroke-dashoffset:0; opacity:1; } 98%,100% { stroke-dashoffset:0; opacity:0; } }
+  @keyframes w-pen { 0%,6% { transform:translate(0,0); } 16%,26% { transform:translate(12px,-8px); } 32% { transform:translate(0,19px); } 42%,52% { transform:translate(12px,11px); } 58% { transform:translate(0,38px); } 68%,90% { transform:translate(12px,30px); } 100% { transform:translate(0,0); } }
+  @media (prefers-reduced-motion:reduce) { * { transition:none !important; animation:none !important; } }
 </style>
 </head>
 <body>
@@ -262,6 +280,24 @@
   <section id="view" class="hidden"></section>
 </main>
 <footer><div class="wrap"><p><b>โรงเรียนกุดชุมวิทยาคม</b></p><p>วิชา ค33206 Project in Mathematics 2 ชั้น ม.6/1</p><p>ระบบนี้ใช้ดูผลตรวจอย่างเดียว ส่งงานใน Google Classroom</p></div></footer>
+<dialog class="wait" id="wait" aria-labelledby="waitmsg">
+  <svg viewBox="0 0 160 164" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <ellipse class="w-shadow" cx="80" cy="157" rx="40" ry="5" fill="#cfd8e3"/>
+    <g class="w-body">
+      <path d="M64 136v15h-7M96 136v15h7M34 92 20 104" stroke="#0b3772" stroke-width="5"/>
+      <path d="M34 20h70l22 22v90a6 6 0 0 1-6 6H40a6 6 0 0 1-6-6z" fill="#fff" stroke="#104c99" stroke-width="4"/>
+      <path d="M104 20v22h22z" fill="#e8f0fa" stroke="#104c99" stroke-width="4"/>
+      <g class="w-eye" fill="#0b3772"><circle cx="66" cy="48" r="4.5"/><circle cx="92" cy="48" r="4.5"/></g>
+      <path d="M73 56q6 7 12 0" stroke="#0b3772" stroke-width="3.5"/>
+      <circle cx="56" cy="57" r="5" fill="#f4b6cb"/><circle cx="102" cy="57" r="5" fill="#f4b6cb"/>
+      <path d="M72 82h38M72 101h38M72 120h28" stroke="#cfd8e3" stroke-width="5"/>
+      <g stroke="#1b8a5a" stroke-width="5"><path class="w-tick" d="m46 82 5 5 9-11"/><path class="w-tick w-t2" d="m46 101 5 5 9-11"/><path class="w-tick w-t3" d="m46 120 5 5 9-11"/></g>
+      <g class="w-pen"><g transform="rotate(72 48 84)" stroke="#0b3772" stroke-width="3"><path d="m48 84 3-11 30-30 8 8-30 30z" fill="#e0a82e"/><path d="m75 49 8 8"/></g></g>
+    </g>
+  </svg>
+  <div role="status"><b id="waitmsg"></b><p id="waitsub"></p></div>
+  <button class="link hidden" id="waitx">ปิดหน้าต่างนี้</button>
+</dialog>
 <template id="about">
   <div class="card">
     <h2>ระบบนี้ช่วยอะไรเราบ้าง</h2>
@@ -301,7 +337,16 @@
   function shortTitle(t) { return String(t || '').replace(/^ใบงานที่ \d+\s*/, ''); }
 
   function showError(m) { var e = $('err'); e.textContent = m; e.style.display = 'block'; }
-  function busy(id, on, label) { $(id).disabled = on; $(id).textContent = on ? 'กำลังโหลด…' : label; }
+  function busy(id, on, label) { $(id).disabled = on; $(id).textContent = on ? 'กำลังโหลด…' : label; if (!on) wait(); }
+  var waitT;
+  function wait(msg) { // wait('…') opens the popup, wait() closes it
+    var d = $('wait'); clearTimeout(waitT);
+    if (!d.showModal) return; // old browsers: the button text still says it is loading
+    if (!msg) { if (d.open) d.close(); return; }
+    $('waitmsg').textContent = msg; $('waitsub').textContent = 'รอแป๊บนะ'; $('waitx').classList.add('hidden');
+    if (!d.open) d.showModal();
+    waitT = setTimeout(function () { $('waitsub').textContent = 'เน็ตช้านิดหน่อย รออีกสักครู่'; $('waitx').classList.remove('hidden'); }, 12000);
+  }
   var PICK = null; // {no, name, hasPin}
   function goLabel() { return PICK && !PICK.hasPin ? 'ตั้งรหัสและเข้าดู' : 'ดูผล'; }
 
@@ -325,7 +370,7 @@
     $('err').style.display = 'none'; $('found').innerHTML = '';
     var q = $('q').value.trim();
     if (q.length < 2) { showError('พิมพ์ชื่ออย่างน้อย 2 ตัวอักษร'); return; }
-    busy('find', true);
+    busy('find', true); wait('กำลังหาชื่อให้');
     post({ action: 'find', q: q }).then(function (r) {
       busy('find', false, 'ค้นหาชื่อ');
       if (r.error) { showError(r.error); return; }
@@ -352,7 +397,7 @@
     if (code.length !== 6) { showError('รหัสต้องเป็นตัวเลข 6 ตัว'); return; }
     if (!PICK.hasPin && code !== $('code2').value) { showError('รหัสสองช่องไม่ตรงกัน'); return; }
     var label = goLabel();
-    busy('go', true);
+    busy('go', true); wait(PICK.hasPin ? 'กำลังเปิดผลตรวจให้' : 'กำลังตั้งรหัสให้');
     if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
     post(PICK.hasPin ? { no: PICK.no, code: code } : { action: 'setPin', no: PICK.no, code: code })
       .then(function (r) {
@@ -543,21 +588,21 @@
   function adminLogin() {
     $('aerr').style.display = 'none';
     var c = $('acode').value; if (!c) { showAErr('ใส่รหัสแอดมินก่อน'); return; }
-    var b = $('ago'); b.disabled = true; b.textContent = 'กำลังตรวจ…';
+    var b = $('ago'); b.disabled = true; b.textContent = 'กำลังตรวจ…'; wait('กำลังเปิดเมนูครู');
     fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'adminLogin', code: c }) })
       .then(function (r) { return r.json(); })
       .then(function (r) {
         b.disabled = false; b.textContent = 'เข้าสู่ระบบครู';
-        if (r.error) { showAErr(r.error); return; }
+        if (r.error) { wait(); showAErr(r.error); return; }
         TOKEN = r.token; $('acode').value = ''; loadAdmin();
-      }).catch(function () { b.disabled = false; b.textContent = 'เข้าสู่ระบบครู'; showAErr('เชื่อมต่อไม่ได้ ลองใหม่อีกครั้ง'); });
+      }).catch(function () { wait(); b.disabled = false; b.textContent = 'เข้าสู่ระบบครู'; showAErr('เชื่อมต่อไม่ได้ ลองใหม่อีกครั้ง'); });
   }
   function adminOut() {
     if (TOKEN) { try { apost({ action: 'adminLogout' }).catch(function () {}); } catch (e) {} }
     TOKEN = null; ADM = null; PREVIEW = false; DATA = null; $('acode').value = ''; nav('teacher');
   }
   function loadAdmin() {
-    apost({ action: 'adminGet' }).then(function (r) { ADM = r; PREVIEW = false; DATA = null; nav('teacher'); }).catch(function () {});
+    apost({ action: 'adminGet' }).then(function (r) { wait(); ADM = r; PREVIEW = false; DATA = null; nav('teacher'); }).catch(function () { wait(); });
   }
 
   function setKey(key, value, done) {
@@ -744,13 +789,16 @@
   }
 
   function adminPreview(no) {
+    wait('กำลังเปิดหน้านักเรียน');
     apost({ action: 'adminPreview', no: no }).then(function (r) {
+      wait();
       if (r.error) { toast(r.error); return; }
       DATA = r; PREVIEW = true; nav('home');
-    }).catch(function () {});
+    }).catch(function () { wait(); });
   }
 
   $('go').onclick = go;
+  $('waitx').onclick = function () { wait(); };
   $('out').onclick = function () { if (TOKEN) adminOut(); else signOut(); };
   $('menu').onclick = function () { this.setAttribute('aria-expanded', $('nav').classList.toggle('open')); };
   $('navlist').onclick = closeMenu; // the current page's own link fires no hashchange
