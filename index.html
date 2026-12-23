@@ -147,6 +147,8 @@
   .big b { display:block; font-size:34px; line-height:1.05; }
   .big small { font-size:13px; opacity:.85; }
   .note { font-size:14px; color:var(--mute); margin-top:8px; }
+  .info { margin:14px 0 0; border:1px solid var(--line); border-radius:12px; padding:4px 14px 12px; font-size:16px; }
+  .info dt { color:var(--navy); font-weight:700; margin-top:8px; } .info dd { margin:0; overflow-wrap:anywhere; }
   .crit { display:flex; gap:12px; padding:12px 0; border-top:1px solid var(--line); }
   .crit .dot { flex:none; width:6px; border-radius:6px; background:var(--line); }
   .crit .dot.d { background:var(--goodB); } .crit .dot.p { background:var(--okB); } .crit .dot.b { background:var(--badB); }
@@ -283,12 +285,13 @@
     <ul>
       <li><b>ผลแต่ละใบงาน</b>: ผ่าน / ยังไม่ผ่าน / ยังไม่ส่ง และคะแนน (เต็ม 10)</li>
       <li><b>ผลแต่ละข้อ</b> (แตะที่ใบงาน): ได้ดี พอใช้ หรือต้องปรับปรุง พร้อมเหตุผล</li>
-      <li><b>ทำได้ดี · ยังขาด · สิ่งที่ต้องแก้</b> และคำแนะนำจากครู</li>
+      <li><b>ไฟล์ที่ครูตรวจ</b> และผลเทียบกับงานเดิม ใบงานก่อนหน้า หรือเค้าโครงบทที่ 1–3</li>
+      <li><b>ข้อดี · ข้อจำกัด · สิ่งที่ต้องปรับปรุง</b> และคำแนะนำ</li>
       <li><b>คะแนนสะสมของกลุ่ม</b> (เมื่อครูเปิดให้ดู) และรายชื่อเพื่อนในกลุ่ม</li>
     </ul>
     <h3>ถ้ายังไม่ผ่าน ทำแบบนี้</h3>
     <ol style="margin:0;padding-left:22px">
-      <li>แตะใบงาน อ่าน “สิ่งที่ต้องแก้”</li>
+      <li>แตะใบงาน อ่าน “สิ่งที่ต้องปรับปรุง”</li>
       <li>ช่วยกันแก้ในกลุ่ม</li>
       <li>ให้ตัวแทนกลุ่มส่งใหม่ใน Google Classroom</li>
       <li>รอครูตรวจ แล้วกลับมาดูผลที่นี่</li>
@@ -450,12 +453,17 @@
     if (!items || !items.length) return null;
     var wrap = el('div', 'block ' + kind);
     wrap.appendChild(el('h3', '', title));
-    var ul = el('ul'); items.forEach(function (x) { ul.appendChild(el('li', '', x)); }); wrap.appendChild(ul);
+    var ul = el('ul'); items.forEach(function (x) { ul.appendChild(rich(el('li'), x)); }); wrap.appendChild(ul);
     return wrap;
+  }
+  /** Text with **bold** parts, as in the documents. */
+  function rich(node, text) {
+    String(text).split(/\*\*(.+?)\*\*/).forEach(function (t, i) { if (t) node.appendChild(i % 2 ? el('b', '', t) : document.createTextNode(t)); });
+    return node;
   }
   function textBlock(kind, title, text) {
     if (!text) return null;
-    var wrap = el('div', 'block ' + kind); wrap.appendChild(el('h3', '', title)); wrap.appendChild(el('p', '', text)); wrap.lastChild.style.margin = '0';
+    var wrap = el('div', 'block ' + kind); wrap.appendChild(el('h3', '', title)); wrap.appendChild(rich(el('p'), text)); wrap.lastChild.style.margin = '0';
     return wrap;
   }
 
@@ -476,22 +484,27 @@
     top.appendChild(left);
     var big = el('div', 'big'); big.appendChild(el('b', '', w.score || '–')); if (w.score) big.appendChild(el('small', '', 'เต็ม 10')); top.appendChild(big);
     c.appendChild(top);
-    if (w.when) c.appendChild(el('div', 'note', 'ตรวจเมื่อ ' + w.when));
+    var info = (w.info || []).map(function (x) { var p = x.indexOf(': '); return [x.slice(0, p), x.slice(p + 2)]; });
+    info.splice(1, 0, ['กลุ่ม', DATA.group], ['สมาชิก', (DATA.mates || []).join(', ')]);
+    if (w.when) info.push(['ตรวจเมื่อ', w.when]);
+    var dl = el('dl', 'info');
+    info.forEach(function (x) { dl.appendChild(el('dt', '', x[0])); dl.appendChild(rich(el('dd'), x[1])); });
+    c.appendChild(dl);
     if (w.note) c.appendChild(el('div', 'msg', w.note));
     if (w.result === 'ยังไม่ส่ง') c.appendChild(el('p', '', 'ยังไม่พบไฟล์ใบงานนี้ ให้ตัวแทนกลุ่มส่งใน Google Classroom'));
     if (w.crit.length) {
-      c.appendChild(el('h3', '', 'ผลแต่ละข้อ'));
+      c.appendChild(el('h3', '', 'ผลแต่ละเกณฑ์ และเหตุผลจากงาน'));
       w.crit.forEach(function (k) {
         var d = el('div', 'crit');
         d.appendChild(el('div', 'dot ' + (k.level === 'ดี' ? 'd' : k.level === 'พอใช้' ? 'p' : 'b')));
         var body = el('div', 'body'); var h = el('div', 'h');
         h.appendChild(el('span', '', k.name)); h.appendChild(el('span', 'tag lv-' + k.level, k.level));
-        body.appendChild(h); if (k.why) body.appendChild(el('p', '', k.why));
+        body.appendChild(h); if (k.why) body.appendChild(rich(el('p'), k.why));
         d.appendChild(body); c.appendChild(d);
       });
     }
-    [block('good', 'ทำได้ดี', w.good), block('lim', 'ยังขาด', w.limits), block('fix', 'สิ่งที่ต้องแก้', w.fix),
-     textBlock('adv', 'คำแนะนำจากครู', w.advice), textBlock('lim', 'เทียบกับเค้าโครง', w.outline)
+    [textBlock('lim', 'เทียบกับเค้าโครง', w.outline), block('good', 'ข้อดี', w.good), block('lim', 'ข้อจำกัด', w.limits),
+     block('fix', 'สิ่งที่ต้องปรับปรุง (สิ่งที่ต้องแก้)', w.fix), textBlock('adv', 'คำแนะนำ', w.advice)
     ].forEach(function (x) { if (x) c.appendChild(x); });
     wrap.appendChild(c);
     var b2 = el('div', 'center'); var back2 = el('button', 'link', '‹ กลับไปหน้ารวม'); back2.onclick = showList; b2.appendChild(back2); wrap.appendChild(b2);
@@ -660,7 +673,7 @@
   var UP = null, UPRES = null;
   function tabUpload(body) {
     body.appendChild(el('h3', '', 'อัปโหลดผลตรวจและคะแนน')).style.marginTop = '4px';
-    var how = el('div', 'hint', 'เลือกไฟล์ ค33206_ผลตรวจสำหรับอัปโหลด.json (ผมสร้างให้ด้วย python results/export_viewer.py ในโฟลเดอร์ outputs/ระบบดูผลตรวจ) ไฟล์นี้ไม่มีรหัสและชื่อนักเรียน');
+    var how = el('div', 'hint', 'เลือกไฟล์ ค33206_ผลตรวจสำหรับอัปโหลด.json (ผมสร้างให้ด้วย python results/export_viewer.py ในโฟลเดอร์ outputs/ระบบดูผลตรวจ) ไฟล์นี้ไม่มีรหัสนักเรียน แต่มีผลตรวจและชื่อไฟล์งาน ห้ามแชร์');
     how.style.marginTop = '0'; body.appendChild(how);
     var fi = el('input'); fi.type = 'file'; fi.accept = '.json,application/json'; fi.style.cssText = 'margin-top:10px;width:100%;font-size:16px';
     body.appendChild(fi);
