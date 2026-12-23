@@ -244,6 +244,23 @@
     </div>
     <div id="err" class="err" role="alert"></div>
     <div class="hint center">ลืมรหัส บอกครูให้รีเซ็ตได้ · อย่าบอกรหัสให้คนอื่น</div>
+    <div class="block adv">
+      <h3>คำชี้แจง</h3>
+      <p style="margin:0 0 6px">ระบบนี้ให้นักเรียน ม.6/1 ดูผลตรวจใบงานวิชา ค33206 ของ<b>กลุ่มตัวเอง</b> รู้ว่าผ่านหรือไม่ ได้กี่คะแนน และต้องแก้อะไร</p>
+      <h3>วิธีเข้าใช้</h3>
+      <ul>
+        <li>พิมพ์ชื่อตัวเอง กด “ค้นหาชื่อ” แล้วแตะชื่อของตัวเอง</li>
+        <li>ครั้งแรก: ตั้งรหัสตัวเลข 6 ตัว ใส่ 2 ครั้ง (ตั้งได้ตอนครูเปิดให้ตั้ง)</li>
+        <li>ครั้งต่อไป: ค้นชื่อ แล้วใส่รหัสเดิม</li>
+      </ul>
+      <h3>ข้อควรรู้</h3>
+      <ul>
+        <li>เลือกเฉพาะชื่อตัวเอง ห้ามตั้งรหัสแทนเพื่อน</li>
+        <li>ใส่รหัสผิด 5 ครั้ง ต้องรอ 15 นาที</li>
+        <li>ลืมรหัส หรือชื่อเรามีคนตั้งรหัสไปแล้ว บอกครู</li>
+        <li>ใช้เครื่องของคนอื่น ดูเสร็จให้กด “ออกจากระบบ”</li>
+      </ul>
+    </div>
     <button id="toadmin" class="adminlink">สำหรับครู</button>
   </section>
   <section id="adminlogin" class="card hidden">
@@ -260,6 +277,25 @@
   </section>
   <section id="view" class="hidden"></section>
 </main>
+<template id="about">
+  <div class="card">
+    <h3 style="margin-top:0;font-size:18px">ระบบนี้ช่วยอะไรเราบ้าง</h3>
+    <ul>
+      <li><b>ผลแต่ละใบงาน</b>: ผ่าน / ไม่ผ่าน / ยังไม่ส่ง และคะแนนเต็ม 10</li>
+      <li><b>ผลแต่ละข้อ</b> (แตะที่ใบงาน): ได้ดี พอใช้ หรือต้องปรับปรุง พร้อมเหตุผล</li>
+      <li><b>ทำได้ดี · ยังขาด · สิ่งที่ต้องแก้</b> และคำแนะนำจากครู</li>
+      <li><b>คะแนนสะสมของกลุ่ม</b> และรายชื่อเพื่อนในกลุ่ม</li>
+    </ul>
+    <h3>ถ้ายังไม่ผ่าน ทำแบบนี้</h3>
+    <ol style="margin:0;padding-left:22px">
+      <li>แตะใบงาน อ่าน “สิ่งที่ต้องแก้”</li>
+      <li>ช่วยกันแก้ในกลุ่ม</li>
+      <li>ให้ตัวแทนกลุ่มส่งใหม่ใน Google Classroom</li>
+      <li>รอครูตรวจ แล้วกลับมาดูผลที่นี่</li>
+    </ol>
+    <div class="legend">ครูเปิดให้ดูทีละใบงาน ใบไหนยังไม่เห็น คือครูยังไม่เปิด · คะแนนสะสมจะขึ้นเมื่อครูเปิด · กล่องสีเหลือง “ผลเบื้องต้น” แปลว่าครูอาจปรับได้อีก · ระบบนี้ใช้ดูผลอย่างเดียว ส่งงานใน Classroom</div>
+  </div>
+</template>
 <script>
   var API = 'https://script.google.com/macros/s/AKfycbzIvy0JNkjq99TcOOiANFADqnpTVSmg1kJ7OoZfEsBCWZK4e2p8B0nFZszYVlEosUdN/exec';
   function post(obj) {
@@ -403,6 +439,7 @@
     if (DATA.works.length) card.appendChild(list);
     card.appendChild(el('div', 'legend', 'ผ่าน = ทุกข้อได้พอใช้ขึ้นไป · ดี = 2 · พอใช้ = 1 · ต้องปรับปรุง = 0 คะแนน'));
     main.appendChild(card);
+    main.appendChild($('about').content.cloneNode(true));
     lay.appendChild(side); lay.appendChild(main); v.appendChild(lay);
     window.scrollTo(0, 0);
   }
