@@ -281,10 +281,10 @@
   <div class="card">
     <h3 style="margin-top:0;font-size:18px">ระบบนี้ช่วยอะไรเราบ้าง</h3>
     <ul>
-      <li><b>ผลแต่ละใบงาน</b>: ผ่าน / ไม่ผ่าน / ยังไม่ส่ง และคะแนนเต็ม 10</li>
+      <li><b>ผลแต่ละใบงาน</b>: ผ่าน / ยังไม่ผ่าน / ยังไม่ส่ง และคะแนน (เต็ม 10)</li>
       <li><b>ผลแต่ละข้อ</b> (แตะที่ใบงาน): ได้ดี พอใช้ หรือต้องปรับปรุง พร้อมเหตุผล</li>
       <li><b>ทำได้ดี · ยังขาด · สิ่งที่ต้องแก้</b> และคำแนะนำจากครู</li>
-      <li><b>คะแนนสะสมของกลุ่ม</b> และรายชื่อเพื่อนในกลุ่ม</li>
+      <li><b>คะแนนสะสมของกลุ่ม</b> (เมื่อครูเปิดให้ดู) และรายชื่อเพื่อนในกลุ่ม</li>
     </ul>
     <h3>ถ้ายังไม่ผ่าน ทำแบบนี้</h3>
     <ol style="margin:0;padding-left:22px">
@@ -337,6 +337,7 @@
   }
 
   function find() {
+    if ($('find').disabled) return; // Enter pressed again while loading
     $('err').style.display = 'none'; $('found').innerHTML = '';
     var q = $('q').value.trim();
     if (q.length < 2) { showError('พิมพ์ชื่ออย่างน้อย 2 ตัวอักษร'); return; }
@@ -360,6 +361,7 @@
   }
 
   function go() {
+    if ($('go').disabled) return;
     $('err').style.display = 'none';
     if (!PICK) return;
     var code = $('code').value;
