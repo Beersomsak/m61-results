@@ -173,6 +173,12 @@
   td.l, th.l { text-align:left; }
   td .p { color:var(--goodT); font-weight:700; } td .f { color:var(--warnT); font-weight:700; } td .n { color:var(--mute); }
   .sum { font-weight:700; color:var(--deep); }
+  .ov th.u { background:var(--navy); color:#fff; font-size:16.5px; } .ov th small { display:block; font-weight:400; font-size:14px; }
+  .ov .e { border-left:3px solid var(--navy); } .ov td.t { background:var(--tint); }
+  .ov td.p, .key .p { background:#bfe8cf; color:#07452b; } .ov td.f, .key .f { background:#fbcf8c; color:#5c3500; } .ov td.n, .key .n { background:#eceff3; color:var(--mute); }
+  .ov td.p, .ov td.f { font-weight:700; }
+  .ov th { white-space:nowrap; } .ov .l { position:sticky; left:0; background-color:#fff; } .ov th.l { background-color:var(--tint); }
+  .key span { display:inline-block; padding:2px 12px; margin:0 8px 6px 0; border:1px solid var(--line); font-weight:700; }
   .works tr[data-i] { cursor:pointer; } .works tr[data-i]:hover { background:var(--tint); }
   .works td a { font-weight:700; } .works td small { display:block; font-size:15px; color:var(--mute); line-height:1.45; }
   .works td.sc { font-size:20px; font-weight:700; color:var(--deep); }
@@ -675,21 +681,39 @@
 
   function tabOverview(body) {
     body.appendChild(el('div', 'hint', 'ผลทุกกลุ่ม · แบบ ' + (ADM.settings['หน่วย 2 ใช้แบบ'] === 'ข' ? 'ข' : 'ก'))).style.marginTop = '0';
-    var tw = el('div', 'tw'); var t = el('table'); var hr = el('tr');
-    ['กลุ่ม'].concat(ADM.wsList.map(function (w) { return 'ใบ' + w; }), ['หน่วย1', 'หน่วย2', 'รวม']).forEach(function (x, i) { hr.appendChild(el('th', i === 0 ? 'l' : '', x)); });
-    t.appendChild(hr);
+    var kb = ADM.settings['หน่วย 2 ใช้แบบ'] === 'ข';
+    // [name, full marks, first worksheet, last worksheet, total sent by the server]
+    var units = [['หน่วยที่ 1', 15, 3, 6, 'u1'], ['หน่วยที่ 2', 10, 7, 8, 'u2'], ['หน่วยที่ 3', 20, 9, 10, ''], ['ใบงานอื่น', 0, 11, 99, '']].map(function (u) {
+      return { name: u[0], full: u[1], total: u[4], ws: ADM.wsList.filter(function (w) { return w >= u[2] && w <= u[3]; }) };
+    }).filter(function (u) { return u.ws.length || u.total; });
+    function th(cls, text, small, cols, rows) {
+      var h = el('th', cls, text); if (small) h.appendChild(el('small', '', small));
+      h.colSpan = cols || 1; h.rowSpan = rows || 1; return h;
+    }
+    var tw = el('div', 'tw'); var t = el('table', 'ov'); var h1 = el('tr'), h2 = el('tr');
+    h1.appendChild(th('l', 'กลุ่ม', '', 1, 2));
+    units.forEach(function (u) {
+      var from = u.ws[0], to = u.ws[u.ws.length - 1];
+      h1.appendChild(th('u e', u.name, (u.ws.length ? 'ใบงานที่ ' + from + (to !== from ? '–' + to : '') : '') + (u.total ? ' · เต็ม ' + u.full : ' · ยังไม่รวมในคะแนน'), u.ws.length + (u.total ? 1 : 0)));
+      u.ws.forEach(function (w, i) { h2.appendChild(th(i ? '' : 'e', 'ใบ ' + w, 'เต็ม 10')); });
+      if (u.total) h2.appendChild(th(u.ws.length ? '' : 'e', 'รวม' + u.name, 'เต็ม ' + u.full));
+    });
+    h1.appendChild(th('u e', 'รวมทั้งหมด', 'เต็ม 25', 1, 2));
+    t.appendChild(h1); t.appendChild(h2);
     ADM.groups.forEach(function (g) {
       var tr = el('tr'); tr.appendChild(el('td', 'l', g.group));
-      ADM.wsList.forEach(function (w) {
-        var c = el('td'); var x = g.ws[w];
-        if (!x) c.appendChild(el('span', 'n', '–'));
-        else { var s = el('span', x.result === 'ผ่าน' ? 'p' : x.result === 'ยังไม่ส่ง' ? 'n' : 'f', x.score || '–'); c.appendChild(s); }
-        tr.appendChild(c);
+      units.forEach(function (u) {
+        u.ws.forEach(function (w, i) {
+          var x = g.ws[w], c = el('td', (!x || x.result === 'ยังไม่ส่ง' ? 'n' : x.result === 'ผ่าน' ? 'p' : 'f') + (i ? '' : ' e'), x && x.score || '–');
+          c.title = x ? x.result : 'ยังไม่มีผล'; tr.appendChild(c);
+        });
+        if (u.total) tr.appendChild(el('td', 'sum t' + (u.ws.length ? '' : ' e'), g[u.total]));
       });
-      tr.appendChild(el('td', '', g.u1)); tr.appendChild(el('td', '', g.u2)); tr.appendChild(el('td', 'sum', g.sum)); t.appendChild(tr);
+      tr.appendChild(el('td', 'sum t e', g.sum)); t.appendChild(tr);
     });
-    tw.appendChild(t); body.appendChild(tw);
-    body.appendChild(el('div', 'legend', 'ตัวเลขสีเขียว = ผ่าน · สีส้ม = ยังไม่ผ่าน · – = ยังไม่มีผล'));
+    var key = el('div', 'key'); [['p', 'ผ่าน'], ['f', 'ยังไม่ผ่าน'], ['n', '– ยังไม่ส่ง / ยังไม่มีผล']].forEach(function (k) { key.appendChild(el('span', k[0], k[1])); });
+    body.appendChild(key); tw.appendChild(t); body.appendChild(tw);
+    body.appendChild(el('div', 'legend', 'รวมหน่วยที่ 1 = คะแนนใบงาน 3–6 (เต็ม 40) คิดเป็น 15 · รวมหน่วยที่ 2 = คะแนนใบงาน 8' + (kb ? '' : ' นับเมื่อใบงาน 7 ผ่าน') + ' · ใบงาน 7 ดูแค่ผ่าน/ไม่ผ่าน ไม่นำคะแนนมารวม'));
   }
 
   function tabStudents(body) {
